@@ -222,7 +222,7 @@ export function WhoStandardisedReference() {
     <ClinicalSection
       id="who-reference-title"
       tone="light"
-      prefix="WHO"
+      prefix=""
       label="STANDARDISED REFERENCE"
       heading="A consistent benchmark throughout pregnancy"
       description="The WHO Fetal Growth Charts describe fetal size across gestation using multinational longitudinal ultrasound data. ODRISC uses the published reference to establish a consistent comparison between the recorded weight and the reference distribution at each examination."
@@ -254,7 +254,7 @@ export function CustomisedGrowthReference() {
   return (
     <ClinicalSection
       id="customised-growth-title"
-      prefix="ODRISC"
+      prefix=""
       label="CUSTOMISED REFERENCE"
       heading="Exploring a more individual growth reference."
       description="Pregnancies differ in their maternal characteristics and underlying growth patterns. ODRISC is developing an independent customised growth methodology to explore how selected maternal and pregnancy characteristics could inform fetal weight comparisons throughout gestation."
