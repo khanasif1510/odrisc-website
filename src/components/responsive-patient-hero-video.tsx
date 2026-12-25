@@ -9,7 +9,13 @@ const MOBILE_HERO_VIDEO = "/media/patient-hero-mobile-20260818-v2.mp4";
 const DESKTOP_HERO_VIDEO = "/media/patient-hero-desktop.mp4";
 const MOBILE_HERO_QUERY = "(max-width: 900px)";
 
-export function ResponsivePatientHeroVideo() {
+export function ResponsivePatientHeroVideo({
+  desktop = DESKTOP_HERO_VIDEO,
+  mobile = MOBILE_HERO_VIDEO,
+}: {
+  desktop?: string;
+  mobile?: string;
+}) {
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([null, null]);
   const crossfadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isCrossfading = useRef(false);
@@ -21,7 +27,7 @@ export function ResponsivePatientHeroVideo() {
     const mobileQuery = window.matchMedia(MOBILE_HERO_QUERY);
 
     function syncResponsiveSource() {
-      const nextSource = mobileQuery.matches ? MOBILE_HERO_VIDEO : DESKTOP_HERO_VIDEO;
+      const nextSource = mobileQuery.matches ? mobile : desktop;
       const videos = videoRefs.current.filter((video) => video !== null);
 
       if (videos.every((video) => video.getAttribute("src") === nextSource)) {
@@ -55,7 +61,7 @@ export function ResponsivePatientHeroVideo() {
       mobileQuery.removeEventListener("change", syncResponsiveSource);
       window.removeEventListener("resize", syncResponsiveSource);
     };
-  }, [prefersReducedMotion]);
+  }, [desktop, mobile, prefersReducedMotion]);
 
   useEffect(() => {
     const videos = videoRefs.current;
@@ -169,8 +175,8 @@ export function ResponsivePatientHeroVideo() {
             onEnded={() => restartVideo(index)}
             onTimeUpdate={() => beginCrossfade(index)}
           >
-            <source src={MOBILE_HERO_VIDEO} media={MOBILE_HERO_QUERY} type="video/mp4" />
-            <source src={DESKTOP_HERO_VIDEO} type="video/mp4" />
+            <source src={mobile} media={MOBILE_HERO_QUERY} type="video/mp4" />
+            <source src={desktop} type="video/mp4" />
           </m.video>
         );
       })}

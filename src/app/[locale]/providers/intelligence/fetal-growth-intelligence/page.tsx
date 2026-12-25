@@ -75,8 +75,8 @@ export default async function FetalGrowthPage({
                 its inputs. The preview shows reported EFW without substituting illustrative curves
                 for named clinical standards.
               </p>
-              <TextLink href={`${providerRoutes.approach}#references`}>
-                Clinical references
+              <TextLink href={`${providerRoutes.approach}#evidence-heading`}>
+                Clinical evidence
               </TextLink>
             </article>
           </div>

@@ -9,6 +9,7 @@
   --coral-dark: #c8414e;
   --coral-soft: #fff1f2;
   --coral-wash: #ffecee;
+  --dusty-pink: #ccbdbe;
   --mint: #80ffcc;
   --mint-dark: #198661;
   --mint-deep: #0e3b2e;
@@ -382,7 +383,7 @@ select {
   position: relative;
   overflow: hidden;
   transition:
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.3s ease,
     box-shadow 0.45s,
     border-color 0.45s;
 }
@@ -416,7 +417,6 @@ select {
   background: var(--mint);
 }
 .audience-card:hover {
-  transform: translateY(-7px);
   box-shadow: var(--shadow);
 }
 .audience-card:hover:after {
@@ -646,7 +646,6 @@ select {
   font-weight: 700;
   letter-spacing: 0.025em;
   text-decoration: none;
-  transition: background-color 0.3s ease;
 }
 .site-header.patient .audience-switch-icon {
   width: 33.6px;
@@ -2157,8 +2156,6 @@ select {
       rgb(255 255 255 / 8%) 100%
     ),
     linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 16%));
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
 }
 .patient-hero::after {
   content: "";
@@ -2167,8 +2164,8 @@ select {
   right: 0;
   bottom: -1px;
   left: 0;
-  height: 10%;
-  background: transparent;
+  height: 25%;
+  background: linear-gradient(to bottom, transparent, var(--coral-wash));
   pointer-events: none;
 }
 .provider-hero {
@@ -2185,17 +2182,18 @@ select {
   align-items: flex-start;
   width: min(100%, 1080px);
 }
-.patient-hero .hero-copy > .eyebrow {
+:is(.patient-hero, .clinician-hero) .hero-copy > .eyebrow {
   color: #5bc2a3;
   font-size: calc(0.72rem + 5px);
   font-weight: 700;
+  line-height: 1.5;
   text-shadow: 0 1px 12px rgb(14 59 46 / 32%);
 }
 .audience-hero h1 {
   font-size: clamp(3.2rem, 6vw, 6.5rem);
   max-width: 880px;
 }
-.patient-hero h1 {
+:is(.patient-hero, .clinician-hero) h1 {
   max-width: none;
   color: #4d4d4d;
   font-size: clamp(2.8rem, 4vw, 4.7rem);
@@ -2223,6 +2221,12 @@ select {
   max-width: 730px;
   color: var(--muted);
 }
+.clinician-hero .hero-copy h1 {
+  margin: 18px 0 20px;
+}
+.clinician-hero .hero-lead {
+  color: #6f7773;
+}
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -2239,22 +2243,28 @@ select {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  text-decoration: none;
 }
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(20, 70, 52, 0.15);
+
+/* Independent translate preserves transforms used by scroll and gallery animations. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"],
+      .button, .button-lift, .section-seven-about-action, .site-nav .audience-switch,
+      .patient-mobile-menu-card, summary > i) {
+    transition: translate 0.3s ease, background-color 0.3s ease, color 0.25s ease;
+  }
+  :is(button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"],
+      .button, .button-lift, .section-seven-about-action, .site-nav .audience-switch,
+      .patient-mobile-menu-card):not(:disabled, [aria-disabled="true"]):hover,
+  .audience-card:hover,
+  summary:hover > i {
+    translate: var(--button-offset-x, 0px) -3px;
+  }
 }
 .patient-hero .button.quiet {
   border: 0;
   background: rgb(255 255 255 / 92%);
   color: #4d4d4d;
-}
-.patient-hero .button:hover {
-  transform: none;
-  box-shadow: none;
 }
 .button.primary {
   background: var(--ink);
@@ -2265,6 +2275,10 @@ select {
 }
 .patient-page .button.primary {
   background: var(--coral-dark);
+}
+.clinician-hero .button.primary {
+  background: var(--coral);
+  color: var(--ink);
 }
 .patient-page .patient-hero .button.primary {
   background: #5bc2a3;
@@ -3198,6 +3212,11 @@ select {
       transparent 100%
     ),
     transparent;
+}
+.patient-page > .journey-section {
+  margin-top: 0;
+  background-color: var(--coral-wash);
+  box-shadow: inset 0 clamp(-150px, -12vh, -90px) clamp(120px, 16vh, 190px) -80px rgb(255 118 128 / 13%);
 }
 .patient-page {
   overflow-x: clip;
@@ -4674,7 +4693,6 @@ select {
   gap: 12px;
   color: #4d4d4d;
   text-decoration: none;
-  transition: transform 0.3s ease;
 }
 .section-seven-about-icon {
   width: 86px;
@@ -4694,11 +4712,23 @@ select {
   object-fit: contain;
   filter: brightness(0) invert(1);
 }
+.audience-switch-icon + span,
+.section-seven-about-button {
+  line-height: 1.2;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .audience-switch-icon + span,
+  .section-seven-about-button {
+    translate: 0 -0.06em;
+  }
+}
 .section-seven-about-button {
   min-height: 48px;
   padding: 10px 0;
-  display: inline-flex;
-  align-items: center;
+  display: block;
+  align-content: center;
   border: 0;
   background: transparent;
   font-size: clamp(1.1rem, 1.35vw, 1.2rem);
@@ -4706,9 +4736,6 @@ select {
   color: #4d4d4d;
   text-decoration: none;
   transition: color 0.25s ease;
-}
-.section-seven-about-action:hover {
-  transform: translateY(-3px);
 }
 .section-seven-about-action:hover .section-seven-about-icon {
   background: #45a98c;
@@ -4986,6 +5013,7 @@ select {
   min-height: 200svh;
   position: relative;
   overflow: clip;
+  background: #fff;
   color: #4d4d4d;
 }
 .section-seven-choice-sticky {
@@ -5699,6 +5727,16 @@ select {
 .provider-closing {
   background: var(--mint-soft);
 }
+.provider-company-links {
+  position: relative;
+  z-index: 1;
+  padding: 25vh clamp(12px, 3vw, 48px) 20vh;
+  border-radius: 0 0 75px 75px;
+  background: #ffecee;
+}
+.provider-company-links .section-seven-technologies-marker {
+  margin-top: 0;
+}
 .site-footer {
   padding: 24px clamp(24px, 7vw, 110px);
   display: flex;
@@ -5707,7 +5745,7 @@ select {
   font-size: 0.68rem;
   color: var(--muted);
 }
-:is(.patient-page, .why-odrisc-page) > .site-footer {
+:is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer {
   position: relative;
   z-index: 0;
   margin-top: -75px;
@@ -5722,15 +5760,15 @@ select {
   margin-top: 0;
   padding: calc(24px + 2.5vh) clamp(24px, 7vw, 110px);
 }
-:is(.patient-page, .why-odrisc-page) > .site-footer strong {
+:is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer strong {
   font-weight: 700;
 }
-:is(.patient-page, .why-odrisc-page) > .site-footer a {
+:is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer a {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
-:is(.patient-page, .why-odrisc-page) > .site-footer a:hover {
+:is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer a:hover {
   color: #fff;
   opacity: 0.78;
 }
@@ -6494,7 +6532,7 @@ select {
       ),
       linear-gradient(90deg, rgb(255 255 255 / 22%), rgb(128 255 204 / 8%));
   }
-  .patient-hero h1 {
+  :is(.patient-hero, .clinician-hero) h1 {
     font-size: clamp(1.85rem, 8.2vw, 3.3rem);
     line-height: 1.02;
   }
@@ -7119,7 +7157,7 @@ select {
 }
 
 /* Global typography contract: Manrope with the four approved production weights. */
-:where(body, button, input, textarea, select, table, svg text) {
+:where(html, body, button, input, textarea, select, option, optgroup, table, svg text, pre, code, kbd, samp) {
   font-family: var(--font-manrope);
 }
 
@@ -7213,7 +7251,7 @@ select {
     max-width: 100%;
     overflow-x: clip;
   }
-  :is(.patient-page, .why-odrisc-page) > .site-footer > span {
+  :is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer > span {
     width: 100%;
     text-align: center;
   }
@@ -7223,8 +7261,15 @@ select {
     text-wrap: balance;
   }
   .why-odrisc-page .section-seven-talk-closing > h2 {
-    font-size: clamp(2.0328rem, 9.1476vw, 2.541rem);
+    font-size: min(6.1vw, 2.541rem);
+    white-space: nowrap;
     text-align: center;
+  }
+  .why-odrisc-page .section-seven-talk-closing > h2 > span {
+    display: inline;
+  }
+  .why-odrisc-page .section-seven-talk-closing > h2 > span > span {
+    display: inline-block;
   }
   .patient-closing-mobile-break {
     display: initial;
@@ -7247,6 +7292,7 @@ select {
   }
 
   .why-odrisc-hero-sticky > .why-odrisc-hero-app-action {
+    --button-offset-x: -50%;
     bottom: calc(9% + 45px);
     left: 50%;
     translate: -50% 0;
@@ -7278,14 +7324,12 @@ select {
   .patient-page :is(h1, h2) {
     letter-spacing: -0.035em;
   }
+  .clinician-hero h1 {
+    letter-spacing: -0.035em;
+  }
 
   .patient-page .patient-hero .hero-copy {
     top: 5vh;
-  }
-
-  .patient-page .patient-hero::before {
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 
   .site-header.patient {
@@ -7380,12 +7424,12 @@ select {
     z-index: 2;
     top: max(18px, env(safe-area-inset-top));
     right: max(18px, env(safe-area-inset-right));
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 14px;
-    background: transparent;
+    border-radius: 50%;
+    background: #fff;
     color: #4d4d4d;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -7443,29 +7487,30 @@ select {
   .patient-mobile-menu-intro p {
     margin: 10px 0 0;
     color: #4d4d4d;
-    font-size: clamp(0.875rem, 3.8vw, 1rem);
+    font-size: clamp(0.8125rem, 3.6vw, 0.875rem);
     font-weight: 400;
     letter-spacing: -0.015em;
     line-height: 1.45;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 
   .patient-mobile-menu-cards {
     margin-top: clamp(34px, 7vh, 54px);
     display: grid;
-    gap: 16px;
+    gap: 13px;
   }
 
   .patient-mobile-menu-card {
     width: 100%;
     min-width: 0;
-    min-height: 87px;
+    --menu-image: clamp(68px, 22vw, 88px);
+    min-height: var(--menu-image);
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr) 34px;
+    grid-template-columns: var(--menu-image) minmax(0, 1fr) 56px;
     align-items: center;
     overflow: hidden;
     border: 0;
-    border-radius: 21px;
+    border-radius: 19px;
     background: #fff;
     color: #4d4d4d;
     text-align: left;
@@ -7474,43 +7519,54 @@ select {
       transform 0.2s ease;
   }
 
+  .patient-mobile-menu-card[aria-current="page"] {
+    outline: 2px solid rgb(255 118 128 / 65%);
+    outline-offset: 0;
+  }
+
   .patient-mobile-menu-card:active {
     transform: scale(0.985);
   }
 
   .patient-mobile-menu-card-frame {
     position: relative;
-    width: 96px;
-    height: 87px;
+    width: calc(100% - 8px);
+    margin: 4px;
+    aspect-ratio: 1;
     box-sizing: border-box;
     overflow: hidden;
     border: 0;
-    border-radius: inherit;
+    border-radius: 15px;
   }
 
   .patient-mobile-menu-card-frame img {
     object-fit: cover;
+    filter: sepia(0.09) saturate(1.06);
   }
 
   .patient-mobile-menu-card-label {
     min-width: 0;
-    padding: 0 16px;
-    font-size: clamp(calc(0.92rem + 3px), calc(4vw + 3px), calc(1rem + 3px));
-    font-weight: 600;
+    padding: 0 clamp(8px, 2.5vw, 14px);
+    font-size: clamp(1.0625rem, 4.5vw, 1.125rem);
+    font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.25;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 
   .patient-mobile-menu-card-icon {
-    width: 28px;
-    height: 30px;
+    width: 42px;
+    height: 45px;
     display: block;
     justify-self: end;
     margin-right: 14px;
     background: #ff7680;
     -webkit-mask: url("/brand/website-icon.svg") center / contain no-repeat;
     mask: url("/brand/website-icon.svg") center / contain no-repeat;
+  }
+
+  .patient-mobile-menu[data-audience="provider"] .patient-mobile-menu-card-icon {
+    background-color: #80ffcc;
   }
 
   .patient-page .journey-check-list {
@@ -7614,7 +7670,8 @@ select {
   .patient-page .patient-hero h1 .hero-title-line {
     white-space: nowrap;
   }
-  .patient-page .patient-hero h1 em.hero-title-line {
+  .patient-page .patient-hero h1 em.hero-title-line,
+  .clinician-hero h1 em.hero-title-line {
     margin-top: 16px;
     font-size: clamp(1.35rem, 6.2vw, 2.6rem);
   }
@@ -7721,18 +7778,10 @@ select {
     text-wrap: balance;
   }
   .patient-mobile-menu-card {
-    grid-template-columns: clamp(64px, 22vw, 96px) minmax(0, 1fr) 32px;
-  }
-  .patient-mobile-menu-card-frame {
-    width: 100%;
-  }
-  .patient-mobile-menu-card-label {
-    padding-inline: clamp(8px, 2.5vw, 16px);
-    font-size: clamp(0.9375rem, 4vw, 1.1875rem);
-    white-space: normal;
+    grid-template-columns: var(--menu-image) minmax(0, 1fr) 44px;
   }
   .patient-mobile-menu-card-icon {
-    width: 24px;
+    width: 36px;
     margin-right: 8px;
   }
 
@@ -7740,10 +7789,10 @@ select {
     font-size: clamp(0.875rem, 4.4vw, 1.125rem);
     overflow-wrap: anywhere;
   }
-  :is(.patient-page, .why-odrisc-page) > .site-footer {
+  :is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer {
     padding-inline: clamp(18px, 5vw, 32px);
   }
-  :is(.patient-page, .why-odrisc-page) > .site-footer > span {
+  :is(.patient-page, .why-odrisc-page, .provider-company-closing) > .site-footer > span {
     overflow-wrap: anywhere;
   }
 }
@@ -7776,5 +7825,49 @@ select {
   }
   .patient-page .journey-story-mobile-frame img {
     object-fit: contain;
+  }
+}
+
+.clinician-hero.patient-hero {
+  margin-top: -84px;
+  min-height: 100svh;
+  padding-top: max(110px, 8vw);
+}
+.clinician-hero .patient-hero-video-shell::after {
+  z-index: 3;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(203 174 169 / 26%);
+  pointer-events: none;
+}
+.clinician-hero.patient-hero::before {
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--dusty-pink) 55%, transparent),
+      color-mix(in srgb, var(--coral-wash) 30%, transparent)
+    ),
+    linear-gradient(90deg, #fff 0%, #ffffffed 44%, transparent 85%);
+  pointer-events: none;
+}
+.clinician-hero .hero-title-line {
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .clinician-hero.patient-hero {
+    margin-top: -76px;
+  }
+}
+
+@media (max-width: 760px) {
+  .patient-page .patient-hero .button-row .button {
+    line-height: 1.6;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 31.5px;
+    padding: 0.9em 2em;
+    font-size: clamp(0.57421875rem, 2.625vw, 0.73828125rem);
   }
 }

@@ -5,6 +5,7 @@ export const providerRoutes = {
   maternal: "/providers/intelligence/maternal-intelligence/",
   approach: "/providers/methodology/",
   access: "/providers/request-demonstration/",
+  demo: "https://app.odrisc.com",
   about: "/about/",
   patients: "/patients/",
   contact: "/contact/",

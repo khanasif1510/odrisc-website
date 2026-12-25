@@ -2652,9 +2652,14 @@ Must not display placeholder registration or payment actions.
 
 ## CMP-FTR-111 — Personal Pregnancy Journey
 
+**Implementation status:** Retired on 2026-10-24 during unused-file cleanup. The standalone
+component had no website imports; the active Patient journey uses
+`src/components/patient/connected-pregnancy-journey.tsx`. The specification below is retained
+as historical design context.
+
 **Runtime:** Client motion component within Server page composition
 **Motion ID:** `MOT-PAT-002`
-**Location:** `src/components/patient/personal-pregnancy-journey.tsx`
+**Former location:** `src/components/patient/personal-pregnancy-journey.tsx`
 
 Explains the conceptual progression from individual pregnancy context through assessment and a
 personalised longitudinal journey.
@@ -2672,9 +2677,14 @@ Must:
 
 ## CMP-FTR-112 — Maternal Trajectory Visual
 
+**Implementation status:** Retired on 2026-10-24 during unused-file cleanup. The standalone
+component had no website imports; the active Patient journey uses
+`src/components/patient/connected-pregnancy-journey.tsx`. The specification below is retained
+as historical design context.
+
 **Runtime:** Client motion component within Server page composition
 **Motion ID:** `MOT-PAT-003`
-**Location:** `src/components/patient/maternal-trajectory-visual.tsx`
+**Former location:** `src/components/patient/maternal-trajectory-visual.tsx`
 
 Explains how illustrative maternal measurement moments can be understood as a connected trajectory
 across pregnancy.
@@ -2693,9 +2703,14 @@ Must:
 
 ## CMP-FTR-113 — Fetal Growth Journey Visual
 
+**Implementation status:** Retired on 2026-10-24 during unused-file cleanup. The standalone
+component had no website imports; the active Patient journey uses
+`src/components/patient/connected-pregnancy-journey.tsx`. The specification below is retained
+as historical design context.
+
 **Runtime:** Client motion component within Server page composition
 **Motion ID:** `MOT-PAT-004`
-**Location:** `src/components/patient/fetal-growth-journey-visual.tsx`
+**Former location:** `src/components/patient/fetal-growth-journey-visual.tsx`
 
 Explains how illustrative ultrasound moments can contribute to a connected view of fetal growth
 over time while continuing the narrative from the maternal trajectory section.

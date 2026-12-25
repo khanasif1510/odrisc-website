@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { providerRoutes } from "@/content/providers/site";
 import styles from "@/components/provider/provider.module.css";
+import { CompanyFooter, CompanyLinks } from "../../_components/company-footer";
 import { SiteHeader } from "../../_components/site-header";
 
 export async function providerLocale(params: Promise<{ locale: string }>) {
@@ -19,7 +20,8 @@ export async function providerLocale(params: Promise<{ locale: string }>) {
 export function ProviderShell({
   locale,
   children,
-}: Readonly<{ locale: string; children: ReactNode }>) {
+  homepage = false,
+}: Readonly<{ locale: string; children: ReactNode; homepage?: boolean }>) {
   return (
     <div className={styles.site} lang="en" dir="ltr">
       <nav aria-label="Skip links">
@@ -36,33 +38,43 @@ export function ProviderShell({
         ]}
       />
       <main id="provider-content">{children}</main>
-      <footer className={styles.footer}>
-        <div className={styles.footerTop}>
-          <strong>
-            ODRISC <span className={styles.kicker}>The intelligence layer for pregnancy care</span>
-          </strong>
-          <div>
-            <a href={providerRoutes.patients}>For patients</a>
-            <a href={`${providerRoutes.approach}#privacy`}>Privacy & clinical use</a>
-            <a href={providerRoutes.contact}>Contact</a>
+      {homepage ? (
+        <div className="provider-company-closing">
+          <div className="provider-company-links">
+            <CompanyLinks />
           </div>
+          <CompanyFooter />
         </div>
-        <div className={styles.footerBottom}>
-          <span>© 2026 ODRISC Technologies</span>
-          <span>
-            Supports professional review. Clinical decisions remain with the treating clinician.
-            <br />
-            Website preview · Synthetic demonstration data · Publication review pending
-          </span>
-        </div>
-      </footer>
+      ) : (
+        <footer className={styles.footer}>
+          <div className={styles.footerTop}>
+            <strong>
+              ODRISC{" "}
+              <span className={styles.kicker}>The intelligence layer for pregnancy care</span>
+            </strong>
+            <div>
+              <a href={providerRoutes.patients}>For patients</a>
+              <a href={`${providerRoutes.approach}#clinical-support`}>Clinical responsibility</a>
+              <a href={providerRoutes.contact}>Contact</a>
+            </div>
+          </div>
+          <div className={styles.footerBottom}>
+            <span>© 2026 ODRISC Technologies</span>
+            <span>
+              Supports professional review. Clinical decisions remain with the treating clinician.
+              <br />
+              Website preview · Synthetic demonstration data · Publication review pending
+            </span>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
 
 export function TextLink({ href, children }: Readonly<{ href: string; children: ReactNode }>) {
   return (
-    <a className={styles.textLink} href={href}>
+    <a className={`button-lift ${styles.textLink}`} href={href}>
       {children}
       <ArrowUpRight size={16} aria-hidden="true" />
     </a>
@@ -102,7 +114,7 @@ export function ProviderClosing() {
             each assessment.
           </h2>
         </div>
-        <a className={styles.primary} href={providerRoutes.growth}>
+        <a className={`button-lift ${styles.primary}`} href={providerRoutes.growth}>
           Explore fetal growth <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </div>

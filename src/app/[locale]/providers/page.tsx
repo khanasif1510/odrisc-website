@@ -14,7 +14,7 @@ export default async function ProviderPage({
 }: Readonly<{ params: Promise<{ locale: string }> }>) {
   const locale = await providerLocale(params);
   return (
-    <ProviderShell locale={locale}>
+    <ProviderShell locale={locale} homepage>
       <LookupDashboard />
     </ProviderShell>
   );

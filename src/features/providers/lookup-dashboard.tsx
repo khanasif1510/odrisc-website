@@ -1,5 +1,14 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { PatientImageNarrative } from "@/components/patient/connected-pregnancy-journey";
+import { PuzzleImageFrame } from "./puzzle-image-frame";
+import { DiscussionQuestions } from "./discussion-questions";
+import { CaseWalkthrough } from "./case-walkthrough";
+import { ContextGallery } from "./context-gallery";
+import { StartReviewLink } from "./start-review-link";
+import Image from "next/image";
+import { easeInOut, m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { ResponsivePatientHeroVideo } from "@/components/responsive-patient-hero-video";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { providerRoutes } from "@/content/providers/site";
 import {
   ArrowRight,
@@ -7,11 +16,9 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  ChevronRight,
   FileSearch,
   History,
   Layers,
-  ScanLine,
 } from "lucide-react";
 import {
   clinicalCases,
@@ -55,6 +62,54 @@ const initialSelections = Object.fromEntries(
 const formatWeight = (value: number) => `${value.toLocaleString("en-GB")} g`;
 
 export function LookupDashboard() {
+  const reduceMotion = useReducedMotion();
+  const questionTrack = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: questionProgress } = useScroll({
+    target: questionTrack,
+    offset: ["start 12%", "end end"],
+  });
+  const firstSlide = useTransform(questionProgress, [0.06, 0.41], [0, 1], { ease: easeInOut });
+  const secondSlide = useTransform(questionProgress, [0.5, 0.85], [0, 1], { ease: easeInOut });
+  const showDiscussion = useTransform(questionProgress, (value) => value >= 0.85 ? "visible" : "hidden");
+  const maternalSection = useRef<HTMLElement>(null);
+  const { scrollYProgress: maternalEntrance } = useScroll({
+    target: maternalSection,
+    offset: ["start 85%", "start -20%"],
+  });
+  const maternalFillPosition = useTransform(maternalEntrance, [0, 1], ["0%", "100%"]);
+  const track = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) {return;}
+    const measure = () => {
+      const overflow = Math.max(0, element.offsetHeight - window.innerHeight);
+      element.style.setProperty("--overflow", overflow + "px");
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const [showWorkspace, setShowWorkspace] = useState(false);
+  useEffect(() => {
+    const syncWorkspace = () => {
+      setShowWorkspace(window.location.hash === "#clinical-workspace");
+    };
+    syncWorkspace();
+    window.addEventListener("hashchange", syncWorkspace);
+    return () => window.removeEventListener("hashchange", syncWorkspace);
+  }, []);
+  useLayoutEffect(() => {
+    if (showWorkspace) {
+      document.getElementById("clinical-workspace")?.scrollIntoView({ block: "start" });
+    }
+  }, [showWorkspace]);
   const [caseKey, setCaseKey] = useState("meera");
   const [selections, setSelections] = useState(initialSelections);
   const [moduleId, setModuleId] = useState<ModuleId>("home");
@@ -146,78 +201,231 @@ export function LookupDashboard() {
         }
       }}
     >
-      <section className={styles.hero}>
-        <div>
-          <span className={styles.eyebrow}>ODRISC for clinicians · Interactive case study</span>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <defs>
+          <filter id="clinician-blush" colorInterpolationFilters="sRGB">
+            {/* Warm neutral midtones while keeping scan blacks and paper whites intact. */}
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0 .125 .25 .39 .53 .67 .795 .9 1" />
+              <feFuncG type="table" tableValues="0 .125 .25 .37 .48 .59 .69 .85 1" />
+              <feFuncB type="table" tableValues="0 .125 .25 .37 .48 .59 .685 .85 1" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+      <section className="audience-hero patient-hero clinician-hero">
+        <ResponsivePatientHeroVideo
+          desktop="/media/clinician-hero-desktop-v2.mp4"
+          mobile="/media/clinician-hero-mobile-v2.mp4"
+        />
+        <div className="hero-copy reveal">
+          <span className="eyebrow">ODRISC for Clinicians</span>
           <h1>
-            Fetal Growth
-            <span>
-              A connected view.
-              <br />A traceable assessment.
-            </span>
+            See how the pregnancy is changing.{" "}
+            <em className="hero-title-line">
+              Bring maternal health and fetal growth into the same clinical conversation.
+            </em>
           </h1>
-          <p>
-            Review the pregnancy timeline, fetal growth, maternal context and the clinical sources
-            behind each assessment in one connected workspace.
+          <p className="hero-lead">
+            ODRISC is being developed to bring pregnancy records, scan measurements and relevant
+            maternal information into one view, helping you review change across visits and discuss
+            what comes next.
           </p>
-          <p className={styles.heroNote}>
-            Verified observations stay linked to their date, source, method and review history.
-          </p>
-          <div className={styles.actions}>
-            <a
-              href="#clinical-workspace"
-              className={styles.primaryButton}
-              onClick={() => study("meera")}
-            >
-              Study Case 1 <ArrowUpRight size={18} />
+          <div className="button-row">
+            <a className="button primary" href={providerRoutes.platform}>
+              How ODRISC supports your review
             </a>
-            <a
-              href="#clinical-workspace"
-              className={styles.secondaryButton}
-              onClick={() => study("anaya")}
-            >
-              Study Case 2 <ArrowUpRight size={18} />
+            <a className="button quiet" href={providerRoutes.approach}>
+              Explore our Clinical Approach
             </a>
           </div>
-        </div>
-        <div className={styles.heroVisual} aria-label="Five connected clinical module families">
-          <span className={styles.eyebrow}>One pregnancy record</span>
-          <div className={styles.visualAnchor}>
-            <ScanLine size={30} strokeWidth={1.3} />
-            <strong>
-              From observation
-              <br />
-              to evidence.
-            </strong>
-            <span>DATE · SOURCE · METHOD · REVIEW</span>
-          </div>
-          {[
-            "Golden GA Anchor",
-            "TOW Correction Model",
-            "Maternal-Fetal Matrix",
-            "Growth Analysis",
-            "Doppler Guideline Lookup",
-          ].map((label, i) => (
-            <div className={styles.visualRow} key={label}>
-              <span>0{i + 1}</span>
-              <strong>{label}</strong>
-              <ChevronRight size={15} />
-            </div>
-          ))}
         </div>
       </section>
-      <div className={styles.intro}>
-        <span className={styles.eyebrow}>Two records. Different clinical questions.</span>
-        <h2>
-          Less time rebuilding the record.
-          <br />
-          More time reviewing what matters.
-        </h2>
-        <p>
-          Explore how verified observations, calculations and clinician-recorded assessments stay
-          distinct across a connected pregnancy timeline.
-        </p>
-      </div>
+      <section ref={track} className={styles.timelineTrack} aria-labelledby="clinical-context">
+        <m.div
+          ref={panel}
+          className={styles.intro}
+          style={{ "--progress": reduceMotion ? 1 : scrollYProgress } as React.CSSProperties}
+        >
+          <div className="journey-intro">
+            <p className="journey-intro-kicker">
+              Every appointment adds information. The challenge is seeing it together
+            </p>
+            <h2 id="clinical-context" className="journey-intro-title">
+              The clinical context
+            </h2>
+            <p className="journey-intro-summary">
+              ODRISC&apos;s purpose is to bring all the parts into one view together, so the
+              consultation can focus on what has changed, what needs clarification and what to
+              discuss next.
+            </p>
+          </div>
+          <ol className={styles.contextTimeline} role="list">
+            {[
+              [
+                "Previous records",
+                "A previous scan provides one part of the picture",
+                "/media/patient-connected-story/capability-biometry-desktop-122x116-v1.png",
+                "One piece of the picture",
+              ],
+              [
+                "Current findings",
+                "Today's findings add another",
+                "/media/patient-connected-story/capability-growth-analysis-desktop-122x116-v1.png",
+              ],
+              [
+                "One pregnancy timeline",
+                "Pregnancy dating, maternal history and observations provide the context for your assessment",
+                "/media/patient-connected-story/capability-gestational-age-desktop-122x116-v1.png",
+                "Findings in context",
+              ],
+            ].map(([title, description, icon, mobileCopy], index) => (
+              <li key={title} style={{ "--step": index } as React.CSSProperties}>
+                <div aria-hidden="true">
+                  <span className="section-seven-care-capsule" />
+                </div>
+                <Image className={styles.timelineIcon} src={icon} width={122} height={116} alt="" />
+                <h3>{title}</h3>
+                <p>
+                  {mobileCopy ? (
+                    <>
+                      <span className={styles.fullScanCopy}>{description}</span>
+                      <span className={styles.shortScanCopy}>{mobileCopy}</span>
+                    </>
+                  ) : (
+                    description
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </m.div>
+      </section>
+      <section id="clinical-review" className={styles.questions} aria-labelledby="review-title">
+        <div className={styles.questionHeading}>
+          <h2 id="review-title">
+            Start with the questions
+            <br />
+            you need to answer
+          </h2>
+          <StartReviewLink label="Discuss in Detail" href="#discuss-findings" />
+        </div>
+        <div ref={questionTrack} className={styles.questionTrack}>
+          <m.div
+            className={styles.questionGrid}
+            style={{
+              "--first": firstSlide,
+              "--second": secondSlide,
+              "--discussion": showDiscussion,
+            } as React.CSSProperties}
+          >
+            {[
+              [
+                "What has changed?",
+                "Review recorded fetal measurements across scans, with the dates and elapsed interval visible.",
+                "/media/provider-photos/consultations/card-01",
+              ],
+              [
+                "What context matters?",
+                "Bring pregnancy dating and relevant maternal information alongside the fetal record for your assessment.",
+                "/media/provider-photos/consultations/card-02",
+              ],
+              [
+                "What needs review?",
+                "See which records support the comparison and where information still needs confirmation or interpretation.",
+                "/media/provider-photos/consultations/card-03",
+              ],
+            ].map(([title, body, src]) => (
+              <article key={title}>
+                <picture>
+                  <source
+                    media="(max-width: 760px)"
+                    srcSet={`${src}-mobile.webp`}
+                    width={1600}
+                    height={1600}
+                  />
+                  <Image
+                    src={`${src}-desktop.webp`}
+                    alt=""
+                    width={2400}
+                    height={3200}
+                    sizes="31vw"
+                  />
+                </picture>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+            <a className={styles.mobileDiscussion} href="#discuss-findings">
+              Discuss in Detail <ArrowRight size="1.25em" aria-hidden="true" />
+            </a>
+          </m.div>
+        </div>
+      </section>
+      <PatientImageNarrative
+        id="clinical-review-story"
+        className={styles.reviewStory}
+        label="Clinical review stages"
+        captions={[
+          <div key="growth" className={styles.reviewCaption}>
+            <h3>Growth across pregnancy</h3>
+            <p className={styles.captionLabel}>
+              <strong>
+                <em>Longitudinal EFW Growth Curve</em>
+              </strong>
+            </p>
+            <p>
+              Visualise estimated fetal weight across successive ultrasound scans against
+              established growth references. Follow the fetal growth trajectory, review changes in
+              percentile position and understand how each measurement contributes to the overall
+              growth pattern throughout pregnancy.
+            </p>
+            <StartReviewLink label="Explore the growth timeline" href={`${providerRoutes.approach}#trajectory-title`} />
+          </div>,
+          <div key="change" className={styles.reviewCaption}>
+            <h3>Change between scans</h3>
+            <p className={styles.captionLabel}>
+              <strong>
+                <em>Growth Velocity Analysis</em>
+              </strong>
+            </p>
+            <p>
+              Assess the pace of estimated fetal growth between successive ultrasound scans. Compare
+              interval weight gain with changes along the reference growth curve, helping clinicians
+              recognise differences in growth progression that may warrant closer clinical review.
+            </p>
+            <StartReviewLink label="Compare interval growth" href={`${providerRoutes.approach}#interval-growth-title`} />
+          </div>,
+        ]}
+        story="clinical"
+        visualSide="left"
+      >
+        <div className={styles.reviewCopy}>
+          <h2>Understand the pattern across scans</h2>
+        </div>
+      </PatientImageNarrative>
+      <m.section
+        ref={maternalSection}
+        className={styles.maternalIntro}
+        aria-labelledby="maternal-growth-heading"
+        style={{ backgroundPositionY: reduceMotion ? "100%" : maternalFillPosition }}
+      >
+        <div className="journey-intro">
+          <h2 id="maternal-growth-heading" className="journey-intro-title">
+            Bring the mother&apos;s health into the growth conversation.
+          </h2>
+          <p className="journey-intro-summary">
+            ODRISC&apos;s connected-view approach brings Maternal history, weight changes and
+            relevant pregnancy observation information alongside the fetal record, helping
+            clinicians consider both journeys together.
+          </p>
+        </div>
+        <ContextGallery />
+      </m.section>
+      <CaseWalkthrough />
+      <DiscussionQuestions />
+      <PuzzleImageFrame />
+      {showWorkspace && (
       <section
         id="clinical-workspace"
         className={styles.workspace}
@@ -847,21 +1055,7 @@ export function LookupDashboard() {
           ODRISC outputs or evidence of improved outcomes.
         </p>
       </section>
-      <section className={styles.closing}>
-        <span className={styles.eyebrow}>Built around clinical review</span>
-        <h2>
-          One record. Multiple clinical questions.
-          <br />
-          Traceable evidence.
-        </h2>
-        <p>
-          The calculation, the published source and the clinician’s interpretation each have a
-          place. ODRISC brings them into one connected view.
-        </p>
-        <a className={styles.primaryButton} href={providerRoutes.platform}>
-          Explore the Platform <ArrowUpRight size={18} />
-        </a>
-      </section>
+      )}
       <span className={styles.srOnly} role="status">
         {announcement}
       </span>

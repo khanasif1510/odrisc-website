@@ -65,17 +65,14 @@ export default async function SharedEntryPage({ params }: SharedEntryPageProps) 
           <span className="card-index"></span>
           <div>
             <span className="audience-label">I am a</span>
-            <h2>
-              Healthcare
-              <br className="gateway-provider-mobile-break" /> provider
-            </h2>
+            <h2>Clinician</h2>
             <p>
               Explore longitudinal maternal and fetal intelligence designed to support clinical
               monitoring.
             </p>
           </div>
           <span className="card-action">
-            Explore provider experience{" "}
+            Explore CLINICIAN Experience{" "}
             <span className="gateway-card-action-icon" aria-hidden="true" />
           </span>
         </AnimatedGradientLink>

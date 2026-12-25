@@ -1,0 +1,120 @@
+.track {
+  --frame-height: 160dvh;
+  height: calc(var(--frame-height) + 40dvh);
+  background: #ffecee;
+}
+.frame {
+  position: sticky;
+  top: calc((100dvh - var(--frame-height)) / 2);
+  height: var(--frame-height);
+  overflow: hidden;
+  background: #ffecee;
+}
+.definitions,
+.surface {
+  position: absolute;
+  inset: 0;
+}
+.outline {
+  height: 100%;
+}
+.surface {
+  --portrait: url("/media/provider-photos/consultations/s08-doctor-desktop.webp");
+  --photo-height: clamp(60dvh, 138dvh - 295px, 105dvh);
+  --photo-top: 30dvh;
+  --photo-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #cbaea9;
+  overflow: hidden;
+}
+/* The sticky frame begins 30dvh above the viewport. Scale the whole
+   photograph together so the face clears the centred copy. */
+.surface::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: var(--photo-top);
+  height: var(--photo-height);
+  aspect-ratio: var(--photo-ratio);
+  filter: url("#clinician-blush");
+  background: var(--portrait) center / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, black var(--fade-start, 18%) calc(100% - var(--fade-start, 18%)), transparent),
+    linear-gradient(transparent, black 2% var(--fade-bottom, 86%), transparent var(--fade-end, 100%));
+  mask-composite: intersect;
+}
+.copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  gap: clamp(14px, 1.6vw, 24px);
+  padding-inline: 5vw;
+  text-align: center;
+}
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -6dvh 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(255 236 238 / 42%) 45%, transparent);
+}
+.copy h2,
+.copy p {
+  margin: 0;
+  max-width: none;
+  color: #4d4d4d;
+  text-wrap: balance;
+}
+.copy h2 {
+  font-size: clamp(2rem, 4.6vw, 5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.copy p {
+  font-size: clamp(0.875rem, 1.18vw, 1.28rem);
+  font-weight: 700;
+  line-height: 1.58;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .surface {
+    --portrait: url("/media/provider-photos/consultations/s08-doctor-mobile.webp");
+    --photo-height: clamp(130dvh, 200dvh - 300px, 170dvh);
+    --photo-ratio: 3 / 10;
+    --fade-start: 6%;
+    --photo-top: calc((33dvh - var(--photo-height) * 0.11) * 1.25);
+    /* The reflective tabletop starts at 60% of the mobile photograph. */
+    --fade-bottom: 52%;
+    --fade-end: 59.9%;
+  }
+}
+@media (max-width: 760px) {
+  .outline {
+    /* Bypass the lower puzzle mask while retaining the animated surface. */
+    clip-path: none !important;
+  }
+  .copy h2 {
+    font-size: min(6.3vw, 2.85rem);
+    white-space: nowrap;
+  }
+}
+
+.copy .approach {
+  justify-self: center;
+  margin-top: clamp(10px, 1.4vw, 20px);
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+  .frame {
+    position: relative;
+    top: auto;
+  }
+}

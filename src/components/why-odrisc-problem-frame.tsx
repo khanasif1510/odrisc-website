@@ -4,12 +4,22 @@ import { m, useReducedMotion, useScroll, useSpring, useTransform } from "motion/
 import Image from "next/image";
 import { useRef, type ReactNode } from "react";
 
-export function WhyOdriscProblemFrame({ children }: Readonly<{ children: ReactNode }>) {
+export function ScrollRevealFrame({
+  children,
+  label,
+  className = "",
+  offset = ["start 95%", "start 70%"],
+}: Readonly<{
+  children: ReactNode;
+  label: string;
+  className?: string;
+  offset?: NonNullable<Parameters<typeof useScroll>[0]>["offset"];
+}>) {
   const frameRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: frameRef,
-    offset: ["start 95%", "start 70%"],
+    offset,
   });
   const progress = useSpring(scrollYProgress, {
     damping: 26,
@@ -25,10 +35,21 @@ export function WhyOdriscProblemFrame({ children }: Readonly<{ children: ReactNo
 
   return (
     <m.section
-      className="why-odrisc-problem-frame"
+      className={className}
       ref={frameRef}
       style={{ borderRadius, scale }}
-      aria-label="The pregnancy care problem and health statistics"
+      aria-label={label}
+    >
+      {children}
+    </m.section>
+  );
+}
+
+export function WhyOdriscProblemFrame({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <ScrollRevealFrame
+      className="why-odrisc-problem-frame"
+      label="The pregnancy care problem and health statistics"
     >
       <picture>
         <source
@@ -44,6 +65,6 @@ export function WhyOdriscProblemFrame({ children }: Readonly<{ children: ReactNo
         />
       </picture>
       <div className="why-odrisc-problem-frame-content">{children}</div>
-    </m.section>
+    </ScrollRevealFrame>
   );
 }

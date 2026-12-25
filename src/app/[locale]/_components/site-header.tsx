@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 
-import { PatientMobileMenu } from "@/components/patient-mobile-menu";
+
+import { SiteMobileMenu } from "@/components/patient-mobile-menu";
 import { ScrollAwareSiteHeader } from "@/components/scroll-aware-site-header";
 
 import { BrandMark } from "./brand-mark";
@@ -17,7 +17,6 @@ type SiteHeaderProps = Readonly<{
 }>;
 
 export function SiteHeader({ locale, audience, items }: SiteHeaderProps) {
-  const [open, setOpen] = useState(false);
   const prefix = locale === "en" ? "" : `/${locale}`;
   const otherPath = audience === "patient" ? "providers" : "patients";
   const homePath = audience === "patient" ? "patients" : "providers";
@@ -36,30 +35,16 @@ export function SiteHeader({ locale, audience, items }: SiteHeaderProps) {
           WHY ODRISC
         </a>
       ) : null}
-      {audience === "patient" ? <PatientMobileMenu prefix={prefix} /> : null}
-      {visibleItems.length > 0 ? (
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-expanded={open}
-          aria-controls="site-navigation"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span />
-          <span />
-          <span />
-          <span className="sr-only">Toggle navigation</span>
-        </button>
-      ) : null}
+      <SiteMobileMenu prefix={prefix} audience={audience} />
       <nav
         id="site-navigation"
-        className={open ? "site-nav open" : "site-nav"}
+        className="site-nav"
         aria-label={`${audience} navigation`}
       >
         {audience === "provider" ? (
           <div className="provider-nav-links">
             {visibleItems.map((item) => (
-              <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+              <a key={item.href} href={item.href}>
                 {item.label}
               </a>
             ))}
@@ -73,7 +58,7 @@ export function SiteHeader({ locale, audience, items }: SiteHeaderProps) {
             width={34}
             height={36}
           />
-          <span>{audience === "patient" ? "For providers" : "For Patients"}</span>
+          <span>{audience === "patient" ? "For Clinicians" : "For Patients"}</span>
         </a>
       </nav>
     </ScrollAwareSiteHeader>
