@@ -7215,7 +7215,8 @@ select {
 
 /* Keep the WHY ODRISC company links consistent with the patient homepage footer. */
 .why-odrisc-page .section-seven-company-links h3,
-.why-odrisc-page .section-seven-company-column span {
+.why-odrisc-page .section-seven-company-column span,
+.section-seven-company-column > span > a {
   font-weight: 400 !important;
 }
 .why-odrisc-page .section-seven-company-links h3 {
