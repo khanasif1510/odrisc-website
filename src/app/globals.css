@@ -4859,6 +4859,17 @@ select {
   color: #4d4d4d;
   text-align: center;
 }
+.why-odrisc-page .section-seven-talk-closing > h2 {
+  font-size: min(4.7vw, 5rem);
+  white-space: nowrap;
+  text-align: center;
+}
+.why-odrisc-page .section-seven-talk-closing > h2 > span {
+  display: inline;
+}
+.why-odrisc-page .section-seven-talk-closing > h2 > span > span {
+  display: inline-block;
+}
 .section-seven-journey-action {
   margin-top: clamp(24px, 3vw, 44px);
 }
@@ -7262,14 +7273,6 @@ select {
   }
   .why-odrisc-page .section-seven-talk-closing > h2 {
     font-size: min(6.1vw, 2.541rem);
-    white-space: nowrap;
-    text-align: center;
-  }
-  .why-odrisc-page .section-seven-talk-closing > h2 > span {
-    display: inline;
-  }
-  .why-odrisc-page .section-seven-talk-closing > h2 > span > span {
-    display: inline-block;
   }
   .patient-closing-mobile-break {
     display: initial;
