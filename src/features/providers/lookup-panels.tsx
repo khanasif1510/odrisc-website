@@ -143,7 +143,7 @@ export function SourceDetail({ source, why }: { source: SourceFixture; why: stri
           ))}
         </ul>
       </details>
-      <a className={styles.primaryButton} href={source.url} target="_blank" rel="noreferrer">
+      <a className={`button-lift ${styles.primaryButton}`} href={source.url} target="_blank" rel="noreferrer">
         Open published source <ArrowUpRight size={16} />
       </a>
     </>

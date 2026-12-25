@@ -66,8 +66,8 @@ export default async function MaternalIntelligencePage({
             This page explains the product direction. It does not demonstrate maternal analytics,
             patient data sharing or a live maternal–fetal monitoring service.
           </p>
-          <TextLink href={`${providerRoutes.approach}#privacy`}>
-            Privacy and clinical boundaries
+          <TextLink href={`${providerRoutes.approach}#clinical-support`}>
+            Clinical responsibility
           </TextLink>
         </div>
       </section>

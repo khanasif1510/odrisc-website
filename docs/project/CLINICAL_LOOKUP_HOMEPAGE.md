@@ -8,11 +8,37 @@ Primary audience: clinicians reviewing the product. Objective: explore a traceab
 
 ## Canonical content and navigation
 
-- `/providers/`: Fetal Growth introduction, two case selectors, persistent case/date context, five module families and 24 highlights, source and review controls, synthetic-case disclaimer and Platform link.
+- `/providers/`: clinician introduction, two case selectors, persistent case/date context, five module families and 24 highlights, source and review controls, synthetic-case disclaimer and Platform link.
 - `/providers/clinical-platform/`: entire former clinician homepage, followed by all existing Platform sections. One H1 and one closing CTA. Existing dating, report-review and pregnancy-in-view anchors retained.
 - Existing Platform / Clinical Approach header, For Patients button and scroll behavior are preserved.
 - Six dedicated module workspaces are stateful views inside the existing homepage route. No new public route is inferred from suggested URLs in the supplied specification.
 - Supporting intelligence and methodology routes remain intact. Arabic provider routes continue to return 404 rather than display English as translated content.
+
+### Hero refresh — 9 December 2026
+
+The founder supplied the following homepage copy. It supersedes the previous Fetal Growth hero
+wording while preserving the synthetic workspace:
+
+- **Eyebrow:** ODRISC for Clinicians
+- **H1:** See how the pregnancy is changing.
+- **Supporting line:** Bring maternal health and fetal growth into the same clinical conversation.
+- **Body:** ODRISC is being developed to bring pregnancy records, scan measurements and relevant
+  maternal information into one view, helping you review change across visits and discuss what
+  comes next.
+
+The hero reuses the Patient hero's Manrope heading sizes, grey heading, green eyebrow and body
+typography, with coral supporting text. The text-only hero links to the clinical example and Platform. Both cases remain selectable below.
+The menu follows the Patient header's existing desktop behavior: centre labels hide on downward
+scroll and reappear with the white surface on upward scroll. The logo and green For Patients
+button remain visible on desktop; mobile retains the existing expandable navigation. Platform
+and Clinical Approach remain centred and uppercase. Product status, review boundaries, routes,
+analytics and clinical source behavior are unchanged.
+
+Verification: production build and TypeScript passed. Desktop (1440 px), mobile (390 px) and
+narrow-screen (320 px) previews had no horizontal overflow. Computed heading and body typography
+matched the Patient hero. Browser checks confirmed both case actions, mobile Platform navigation,
+reduced-motion operation, desktop scroll states and an Axe scan without violations. Targeted lint,
+formatting and diff whitespace checks passed.
 
 ## Reference files
 

@@ -1,0 +1,93 @@
+.frame {
+  background: #ffecee;
+  width: 100%;
+  padding-block: clamp(128px, 22svh, 280px) calc(clamp(48px, 7vw, 100px) + var(--puzzle-gap, 0px));
+}
+@media (max-width: 760px) {
+  .frame {
+    --puzzle-gap: 20vh;
+  }
+}
+.panel {
+  width: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-origin: top center;
+  background: linear-gradient(to bottom, #ccbdbe 0%, #d6c6c8 20%, #e0d0d1 40%, #ebd9db 60%, #f5e3e4 80%, #ffecee 100%);
+  color: #4d4d4d;
+}
+.content {
+  display: grid;
+  row-gap: 5vh;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: calc(clamp(28px, 5vw, 76px) + 10vh) clamp(16px, 5vw, 72px) clamp(28px, 5vw, 76px);
+}
+.questions {
+  --faq-ink: #4d4d4d;
+}
+.questions h2,
+.questions summary,
+.questions details p {
+  color: var(--faq-ink);
+}
+.questions h2 {
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.questions details {
+  --toggle-size: 26px;
+  --column-gap: clamp(8px, 1.4vw, 20px);
+  border-bottom: 1px solid #d6c6c8;
+}
+.questions summary {
+  font-size: 0.875rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--column-gap);
+  padding: 20px 0;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.questions i {
+  display: grid;
+  place-items: center;
+  width: var(--toggle-size);
+  height: var(--toggle-size);
+  border-radius: 6px;
+  background: var(--faq-ink);
+  color: #ffecee;
+  font: 20px/1 var(--font-manrope);
+}
+.questions i::before {
+  content: "+";
+}
+.questions details[open] i::before {
+  content: "−";
+}
+.questions details p {
+  max-width: none;
+  margin: 0 calc(var(--toggle-size) + var(--column-gap)) 22px 0;
+  font-size: 1rem;
+  text-wrap: wrap;
+  line-height: 1.65;
+}
+
+@media (min-width: 960px) and (max-width: 1099px) {
+  .content {
+    padding-inline: 20px;
+  }
+}

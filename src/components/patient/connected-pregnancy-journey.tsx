@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { type ReactNode, useRef, useState } from "react";
 import {
+  easeInOut,
   m,
   type MotionValue,
+  type MotionStyle,
   useMotionValueEvent,
   useScroll,
   useSpring,
@@ -30,11 +32,12 @@ type PersonalPregnancyStoryProps = Readonly<{
 }>;
 
 type PatientImageNarrativeProps = Readonly<{
+  captions?: readonly [ReactNode, ReactNode];
   children: ReactNode;
   className: string;
   id: string;
   label: string;
-  story: "maternal" | "fetal";
+  story: "maternal" | "fetal" | "clinical";
   visualSide: "left" | "right";
 }>;
 
@@ -145,7 +148,60 @@ const fetalGrowthFrames: readonly StoryFrame[] = [
   },
 ] as const;
 
-function StoryFrameVisual({
+export const matrixFrames = [
+  {
+    src: "/media/platform-matrix-maternal-weight-velocity-desktop.webp",
+    mobileSrc: "/media/platform-matrix-maternal-weight-velocity-mobile.webp",
+    alt: "A pregnant woman checks her phone while standing on a scale beside a weight chart",
+    mobileAlt: "A pregnant woman stands on a scale holding a phone showing her weight trend",
+    shortLabel: "Maternal Velocity",
+    position: "50% 50%",
+  },
+  {
+    src: "/media/platform-matrix-fetal-growth-velocity-desktop.webp",
+    mobileSrc: "/media/platform-matrix-fetal-growth-velocity-mobile.webp",
+    alt: "A pregnant woman and her doctor compare two ultrasound scans and a growth line",
+    shortLabel: "Fetal Velocity",
+    position: "50% 50%",
+  },
+  {
+    src: "/media/platform-matrix-percentile-shift-desktop.webp",
+    mobileSrc: "/media/platform-matrix-percentile-shift-mobile.webp",
+    alt: "A doctor points out a change in fetal growth percentile on a chart",
+    shortLabel: "Percentile Shift",
+    position: "50% 50%",
+  },
+  {
+    src: "/media/platform-matrix-growth-variance-desktop.webp",
+    mobileSrc: "/media/platform-matrix-growth-variance-mobile.webp",
+    alt: "A pregnant woman and her doctor compare estimated and median fetal weight gain",
+    shortLabel: "Growth Difference",
+    position: "50% 50%",
+  },
+] as const;
+
+const narrativeFrames = {
+  maternal: maternalTrajectoryFrames,
+  fetal: fetalGrowthFrames,
+  clinical: [
+    {
+      src: "/media/provider-photos/consultations/growth-desktop.webp",
+      mobileSrc: "/media/provider-photos/consultations/growth-mobile.webp",
+      alt: "A woman shown across three stages of pregnancy",
+      shortLabel: "Scan",
+      position: "center",
+    },
+    {
+      src: "/media/provider-photos/scan-desk-desktop.webp",
+      mobileSrc: "/media/provider-photos/scan-desk-mobile.webp",
+      alt: "Two fetal ultrasound scans shown side by side",
+      shortLabel: "Review",
+      position: "center",
+    },
+  ],
+} as const;
+
+export function StoryFrameVisual({
   frame,
   mobile,
   priority = false,
@@ -207,7 +263,7 @@ function ScrollingStoryLayer({
   );
 }
 
-function ScrollingStoryFrames({
+export function ScrollingStoryFrames({
   frames = storyFrames,
   progress,
   mobile = false,
@@ -268,11 +324,82 @@ function MobileStageIndicator({
   );
 }
 
+function FrameIntroduction({
+  children,
+  progress,
+}: {
+  children: ReactNode;
+  progress: MotionValue<number>;
+}) {
+  const opacity = useTransform(progress, [0, 0.09], [1, 0]);
+  const descriptionRow = useTransform(progress, [0.09, 0.19], ["1fr", "0fr"]);
+  const captionGap = useTransform(progress, [0.09, 0.19], ["8vh", "0vh"]);
+  return (
+    <m.div
+      style={
+        {
+          "--intro-description-opacity": opacity,
+          "--intro-description-row": descriptionRow,
+          "--caption-gap": captionGap,
+        } as MotionStyle
+      }
+    >
+      {children}
+    </m.div>
+  );
+}
+
+function FrameCaptions({
+  captions,
+  progress,
+}: {
+  captions: readonly [ReactNode, ReactNode];
+  progress: MotionValue<number>;
+}) {
+  const [index, setIndex] = useState(progress.get() >= 0.32 ? 1 : 0);
+  useMotionValueEvent(progress, "change", (value) => setIndex(value >= 0.32 ? 1 : 0));
+  const opacity = useTransform(progress, [0, 0.09, 0.25, 0.32, 0.39], [0, 1, 1, 0, 1]);
+  return <m.div style={{ opacity }}>{captions[index]}</m.div>;
+}
+
+function MobileClinicalStack({ children }: { children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
+  const target = useTransform(scrollYProgress, [0.18, 0.76], [0, 1], { ease: easeInOut });
+  const slide = useSpring(target, { stiffness: 360, damping: 38, restDelta: 0.0001 });
+  const firstFill = useTransform(scrollYProgress, [0, 0.47], ["0%", "100%"]);
+  const secondFill = useTransform(scrollYProgress, [0.47, 1], ["0%", "100%"]);
+  const front = useTransform(slide, value => value < 0.5 ? "visible" : "hidden");
+  const back = useTransform(slide, value => value >= 0.5 ? "visible" : "hidden");
+
+  return (
+    <div ref={track} className="clinical-review-track">
+      <m.div
+        className="clinical-review-stack"
+        style={{
+          "--slide": slide,
+          "--front": front,
+          "--back": back,
+          "--first-fill": firstFill,
+          "--second-fill": secondFill,
+        } as MotionStyle}
+      >
+        {children}
+      </m.div>
+    </div>
+  );
+}
+
 function MobileStory({
+  captions,
   children,
   frames = storyFrames,
   label = "Connected pregnancy story stages",
 }: Readonly<{
+  captions?: readonly [ReactNode, ReactNode];
   children: ReactNode;
   frames?: readonly StoryFrame[];
   label?: string;
@@ -292,12 +419,19 @@ function MobileStory({
 
   return (
     <div className="journey-story-mobile">
-      <div className="journey-story-copy">{children}</div>
+      <div className="journey-story-copy">
+        {captions ? (
+          <FrameIntroduction progress={scrollYProgress}>{children}</FrameIntroduction>
+        ) : (
+          children
+        )}
+      </div>
       <div ref={mobileStoryRef} className="journey-story-mobile-track">
         <div className="journey-story-mobile-sticky">
           <div className="journey-story-mobile-frame">
             <ScrollingStoryFrames frames={frames} progress={scrollYProgress} mobile />
           </div>
+          {captions && <FrameCaptions progress={scrollYProgress} captions={captions} />}
           <ol
             className="journey-mobile-stages"
             aria-label={label}
@@ -446,6 +580,7 @@ export function PersonalPregnancyStory({ children }: PersonalPregnancyStoryProps
 
 export function PatientImageNarrative({
   children,
+  captions,
   className,
   id,
   label,
@@ -453,7 +588,7 @@ export function PatientImageNarrative({
   visualSide,
 }: PatientImageNarrativeProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const frames = story === "maternal" ? maternalTrajectoryFrames : fetalGrowthFrames;
+  const frames = narrativeFrames[story];
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -502,16 +637,39 @@ export function PatientImageNarrative({
             <div
               className={`journey-story-copy${visualSide === "left" ? " personal-story-copy" : ""}`}
             >
-              {children}
+              {captions ? (
+                <FrameIntroduction progress={scrollYProgress}>
+                  {children}
+                  <FrameCaptions progress={scrollYProgress} captions={captions} />
+                </FrameIntroduction>
+              ) : (
+                children
+              )}
             </div>
             {visualSide === "right" ? frame : null}
           </div>
         </m.div>
       </div>
 
-      <MobileStory frames={frames} label={label}>
-        {children}
-      </MobileStory>
+      {story === "clinical" && captions ? (
+        <div className="journey-story-mobile clinical-review-mobile">
+          {children}
+          <MobileClinicalStack>
+            {frames.map((frame, index) => (
+              <article key={frame.shortLabel}>
+                <figure>
+                  <StoryFrameVisual frame={frame} mobile />
+                </figure>
+                {captions[index]}
+              </article>
+            ))}
+          </MobileClinicalStack>
+        </div>
+      ) : (
+        <MobileStory captions={captions} frames={frames} label={label}>
+          {children}
+        </MobileStory>
+      )}
 
       <div
         className={`journey-story-reduced journey-story-reduced-fallback${
@@ -521,7 +679,10 @@ export function PatientImageNarrative({
         {visualSide === "left" ? (
           <>
             <StaticStoryImages frames={frames} label={label} />
-            <div className="journey-story-copy personal-story-copy">{children}</div>
+            <div className="journey-story-copy personal-story-copy">
+              {children}
+              {captions}
+            </div>
           </>
         ) : (
           <>

@@ -1,3 +1,4 @@
+import { ClosingHeading } from "@/components/rising-heading";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { hasLocale } from "next-intl";
@@ -460,7 +461,7 @@ export default async function AboutPage({
         <div className="section-seven-talk-fade why-odrisc-collaboration-closing">
           <div className="section-seven-talk-closing">
             <p>One connected view of pregnancy for women, clinicians and healthcare systems</p>
-            <h2>Help shape what comes next</h2>
+            <ClosingHeading>Help shape what comes next</ClosingHeading>
             <a
               className="section-seven-about-action section-seven-journey-action"
               href="https://app.odrisc.com"

@@ -122,7 +122,7 @@ test("@p0 mobile patient hero uses the replacement portrait video", async ({ pag
   await expect(menuLogo.locator(".brand-logo-image")).toHaveCSS("width", "95px");
   await expect(menuLogo.locator(".brand-mark")).toHaveCSS("height", "51px");
   const initialLogoBox = await menuLogo.boundingBox();
-  const providersButton = page.getByRole("link", { name: "For providers" });
+  const providersButton = page.getByRole("link", { name: "For Clinicians" });
   await expect(providersButton).toHaveCSS("min-height", "48px");
   await expect(providersButton).toHaveCSS("border-radius", "16px");
   await expect(providersButton).toHaveCSS("background-color", "rgb(91, 194, 163)");
